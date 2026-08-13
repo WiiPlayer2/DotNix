@@ -305,5 +305,58 @@ public class NixParserTest
                 ),
             ], Variable("x"))
         ),
+        (
+            /*lang=nix*/"""
+                        x: 42
+                        """,
+            Function(
+                NixFunctionArgs.Universal("x"),
+                Integer(42)
+            )
+        ),
+        (
+            /*lang=nix*/"""
+                        { x, }: 42
+                        """,
+            Function(
+                NixFunctionArgs.Formals([
+                    new NixFunctionArgFormal("x"),
+                ]),
+                Integer(42)
+            )
+        ),
+        (
+            /*lang=nix*/"""
+                        { x ? 32, }: 42
+                        """,
+            Function(
+                NixFunctionArgs.Formals([
+                    new NixFunctionArgFormal("x", Integer(32)),
+                ]),
+                Integer(42)
+            )
+        ),
+        (
+            /*lang=nix*/"""
+                        { x ? 32, } @ y: 42
+                        """,
+            Function(
+                NixFunctionArgs.Both("y", [
+                    new NixFunctionArgFormal("x", Integer(32)),
+                ]),
+                Integer(42)
+            )
+        ),
+        (
+            /*lang=nix*/"""
+                        y @ { x ? 32, }: 42
+                        """,
+            Function(
+                NixFunctionArgs.Both("y", [
+                    new NixFunctionArgFormal("x", Integer(32)),
+                ]),
+                Integer(42)
+            )
+        ),
     ];
 }

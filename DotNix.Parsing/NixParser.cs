@@ -49,8 +49,30 @@ public static class NixParser
         "assert_expression" => MapAssert(node),
         "with_expression" => MapWith(node),
         "let_expression" => MapLet(node),
+        "function_expression" => MapFunction(node),
         _ => throw new NotImplementedException($"Type {node.Type} not implemented"),
     };
+
+    private static NixExpression MapFunction(Node node)
+    {
+        var universalArg = node.TryGetField("universal").Map(x => x.Text);
+        var formalsArg = node.TryGetField("formals").Map(MapFormals);
+        var args = universalArg.Match(
+            universal => formalsArg.Match(
+                formals => NixFunctionArgs.Both(universal, formals),
+                () => NixFunctionArgs.Universal(universal)
+            ),
+            () => formalsArg.Match(
+                NixFunctionArgs.Formals,
+                () => throw new InvalidOperationException()
+            )
+        );
+        return NixExpression.Function(args, MapNode(node.GetField("body")));
+
+        static Lst<NixFunctionArgFormal> MapFormals(Node node) => toList(node.GetFields("formal").Select(MapFormal));
+
+        static NixFunctionArgFormal MapFormal(Node node) => new(node.GetField("name").Text, node.TryGetField("default").Map(MapNode));
+    }
 
     private static NixExpression MapLet(Node node) => NixExpression.Let(MapBindingSet(node.FirstNamedChild!), MapNode(node.GetField("body")));
     
