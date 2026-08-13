@@ -47,9 +47,12 @@ public static class NixParser
         "binary_expression" => MapBinary(node),
         "if_expression" => MapIf(node),
         "assert_expression" => MapAssert(node),
+        "with_expression" => MapWith(node),
         _ => throw new NotImplementedException($"Type {node.Type} not implemented"),
     };
-
+    
+    private static NixExpression MapWith(Node node) => NixExpression.With(MapNode(node.GetField("environment")), MapNode(node.GetField("body")));
+    
     private static NixExpression MapAssert(Node node) => NixExpression.Assert(MapNode(node.GetField("condition")), MapNode(node.GetField("body")));
 
     private static NixExpression MapIf(Node node) => NixExpression.If(MapNode(node.GetField("condition")), MapNode(node.GetField("consequence")), MapNode(node.GetField("alternative")));

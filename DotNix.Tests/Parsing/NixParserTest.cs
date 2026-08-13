@@ -288,5 +288,11 @@ public class NixParserTest
                         """,
             Assert(Variable("true"), Integer(1312))
         ),
+        (
+            /*lang=nix*/"""
+                        with pkgs; bash
+                        """,
+            With(Variable("pkgs"), Variable("bash"))
+        ),
     ];
 }
