@@ -12,7 +12,7 @@ public static class NixParser
 
     static NixParser()
     {
-        var language = new Language("/nix/store/9q1gf3k335d8q445nwy1w8ma25aqpsll-tree-sitter-nix-0.3.0-unstable-2025-12-03/parser", "tree_sitter_nix");
+        var language = new Language("/nix/store/y80d4p3vwy5ndiyvwrd5dpzciq82xls8-tree-sitter-nix-0.3.0-unstable-2025-12-03/parser", "tree_sitter_nix");
         parser = new Parser(language);
     }
     
