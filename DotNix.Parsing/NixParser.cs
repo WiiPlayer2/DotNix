@@ -48,8 +48,11 @@ public static class NixParser
         "if_expression" => MapIf(node),
         "assert_expression" => MapAssert(node),
         "with_expression" => MapWith(node),
+        "let_expression" => MapLet(node),
         _ => throw new NotImplementedException($"Type {node.Type} not implemented"),
     };
+
+    private static NixExpression MapLet(Node node) => NixExpression.Let(MapBindingSet(node.FirstNamedChild!), MapNode(node.GetField("body")));
     
     private static NixExpression MapWith(Node node) => NixExpression.With(MapNode(node.GetField("environment")), MapNode(node.GetField("body")));
     

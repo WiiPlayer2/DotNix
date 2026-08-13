@@ -294,5 +294,16 @@ public class NixParserTest
                         """,
             With(Variable("pkgs"), Variable("bash"))
         ),
+        (
+            /*lang=nix*/"""
+                        let x = 42; in x
+                        """,
+            Let([
+                new NixBinding(
+                    new NixAttrPath([NixAttrPathSegment.Identifier("x")]),
+                    Integer(42)
+                ),
+            ], Variable("x"))
+        ),
     ];
 }

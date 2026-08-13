@@ -40,6 +40,8 @@ public abstract partial record NixExpression
 
     public record With_(NixExpression Environment, NixExpression Body) : NixExpression;
     
+    public record Let_(Lst<NixBinding> Bindings, NixExpression Body) : NixExpression;
+    
     public static NixExpression String(string text) => String(NixStringFragment.Text(text));
     
     public static NixExpression Path(string text) => Path(NixStringFragment.Text(text));
