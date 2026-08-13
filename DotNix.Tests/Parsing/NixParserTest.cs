@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using AwesomeAssertions.Execution;
 using DotNix.Parsing;
 using DotNix.Parsing.Models;
+using LanguageExt.Traits.Domain;
 using static DotNix.Parsing.Models.NixExpression;
 using static DotNix.Parsing.Models.NixStringFragment;
 
@@ -280,6 +281,12 @@ public class NixParserTest
                         if x then y else z
                         """,
             If(Variable("x"), Variable("y"), Variable("z"))
+        ),
+        (
+            /*lang=nix*/"""
+                        assert true; 1312
+                        """,
+            Assert(Variable("true"), Integer(1312))
         ),
     ];
 }

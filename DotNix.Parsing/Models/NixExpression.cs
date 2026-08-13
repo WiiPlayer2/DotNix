@@ -36,6 +36,8 @@ public abstract partial record NixExpression
     
     public record If_(NixExpression Condition, NixExpression Then, NixExpression Else) : NixExpression;
 
+    public record Assert_(NixExpression Assertion, NixExpression Expression) : NixExpression;
+    
     public static NixExpression String(string text) => String(NixStringFragment.Text(text));
     
     public static NixExpression Path(string text) => Path(NixStringFragment.Text(text));
