@@ -85,6 +85,7 @@ public static class NixParser
     private static NixExpression MapBinary(Node node) => NixExpression.Binary(node.GetField("operator").Text switch
     {
         "+" => NixBinaryOperator.Plus,
+        "//" => NixBinaryOperator.Merge,
         _ => throw new NotImplementedException($"Binary operator {node.GetField("operator").Text} not implemented"),
     }, MapNode(node.GetField("left")), MapNode(node.GetField("right")));
 
@@ -110,8 +111,14 @@ public static class NixParser
     private static NixExpression MapLetAttrs(Node node) => NixExpression.LetAttrs(MapBindingSet(node.FirstNamedChild!));
 
     private static Lst<NixBinding> MapBindingSet(Node node) => toList(node.GetFields("binding").Select(MapBinding));
-    
-    private static NixBinding MapBinding(Node node) => new(MapAttrPath(node.GetField("attrpath")), MapNode(node.GetField("expression")));
+
+    private static NixBinding MapBinding(Node node) => node.Type switch
+    {
+        "inherit" => NixBinding.Inherit(toList(node.GetField("attrs").GetFields("attr").Select(MapAttrPathSegment))),
+        "inherit_from" => NixBinding.InheritFrom(MapNode(node.GetField("expression")), toList(node.GetField("attrs").GetFields("attr").Select(MapAttrPathSegment))),
+        "binding" => NixBinding.AttrPath(MapAttrPath(node.GetField("attrpath")), MapNode(node.GetField("expression"))),
+        _ => throw new NotImplementedException($"Type {node.Type} not implemented"),
+    };
 
     private static NixAttrPath MapAttrPath(Node node) => new(toList(node.GetFields("attr").Select(MapAttrPathSegment)));
 

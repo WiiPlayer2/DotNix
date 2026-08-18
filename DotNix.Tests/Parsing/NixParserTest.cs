@@ -34,6 +34,13 @@ public class NixParserTest
         }
     }
 
+    // [TestMethod]
+    // public void TODO()
+    // {
+    //     var code = File.ReadAllText("/etc/nixos/flake.nix");
+    //     var result = NixParser.Parse(code, CancellationToken);
+    // }
+
     public static IEnumerable<object[]> TestCases => TestCasesTyped.Select(x => new object[] { x.Item1, x.Item2 });
 
     private static IEnumerable<(string, ParserResult<NixExpression>)> TestCasesTyped =>
@@ -141,7 +148,7 @@ public class NixParserTest
                         { x = 420; }
                         """,
             Attrs([
-                new NixBinding(
+                NixBinding.AttrPath(
                     new NixAttrPath([NixAttrPathSegment.Identifier("x")]),
                     Integer(420)
                 ),
@@ -155,11 +162,11 @@ public class NixParserTest
                         }
                         """,
             Attrs([
-                new NixBinding(
+                NixBinding.AttrPath(
                     new NixAttrPath([NixAttrPathSegment.Identifier("x")]),
                     Integer(420)
                 ),
-                new NixBinding(
+                NixBinding.AttrPath(
                     new NixAttrPath([NixAttrPathSegment.Identifier("y")]),
                     String("69")
                 ),
@@ -174,7 +181,7 @@ public class NixParserTest
                         }
                         """,
             Attrs([
-                new NixBinding(
+                NixBinding.AttrPath(
                     new NixAttrPath([
                         NixAttrPathSegment.Identifier("x"),
                         NixAttrPathSegment.Identifier("y"),
@@ -182,11 +189,11 @@ public class NixParserTest
                     ]),
                     Integer(420)
                 ),
-                new NixBinding(
+                NixBinding.AttrPath(
                     new NixAttrPath([NixAttrPathSegment.Interpolation(String("o-m-e-g-a"))]),
                     String("69")
                 ),
-                new NixBinding(
+                NixBinding.AttrPath(
                     new NixAttrPath([NixAttrPathSegment.Interpolation(Variable("null"))]),
                     Variable("false")
                 ),
@@ -212,11 +219,11 @@ public class NixParserTest
                         }
                         """,
             RecAttrs([
-                new NixBinding(
+                NixBinding.AttrPath(
                     new NixAttrPath([NixAttrPathSegment.Identifier("x")]),
                     Integer(420)
                 ),
-                new NixBinding(
+                NixBinding.AttrPath(
                     new NixAttrPath([NixAttrPathSegment.Identifier("y")]),
                     Variable("x")
                 ),
@@ -230,11 +237,11 @@ public class NixParserTest
                         }
                         """,
             LetAttrs([
-                new NixBinding(
+                NixBinding.AttrPath(
                     new NixAttrPath([NixAttrPathSegment.Identifier("x")]),
                     Integer(420)
                 ),
-                new NixBinding(
+                NixBinding.AttrPath(
                     new NixAttrPath([NixAttrPathSegment.Identifier("y")]),
                     Variable("x")
                 ),
@@ -299,7 +306,7 @@ public class NixParserTest
                         let x = 42; in x
                         """,
             Let([
-                new NixBinding(
+                NixBinding.AttrPath(
                     new NixAttrPath([NixAttrPathSegment.Identifier("x")]),
                     Integer(42)
                 ),
@@ -357,6 +364,29 @@ public class NixParserTest
                 ]),
                 Integer(42)
             )
+        ),
+        (
+            /*lang=nix*/"""
+                        { inherit x y z; }
+                        """,
+            Attrs([
+                NixBinding.Inherit([
+                    NixAttrPathSegment.Identifier("x"),
+                    NixAttrPathSegment.Identifier("y"),
+                    NixAttrPathSegment.Identifier("z"),
+                ]),
+            ])
+        ),
+        (
+            /*lang=nix*/"""
+                        { inherit (x) y z; }
+                        """,
+            Attrs([
+                NixBinding.InheritFrom(Variable("x"), [
+                    NixAttrPathSegment.Identifier("y"),
+                    NixAttrPathSegment.Identifier("z"),
+                ]),
+            ])
         ),
     ];
 }

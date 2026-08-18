@@ -6,4 +6,5 @@ public enum NixBinaryOperator
 {
     Plus,
     Minus,
+    Merge,
 }
