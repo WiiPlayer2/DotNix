@@ -16,6 +16,8 @@ public abstract partial record NixExpression
     
     public record Path_(params Lst<NixStringFragment> Fragments) : NixExpression;
     
+    public record SPath_(string Identifier) : NixExpression;
+    
     public record Attrs_(params Lst<NixBinding> Bindings) : NixExpression;
     
     public record RecAttrs_(params Lst<NixBinding> Bindings) : NixExpression;

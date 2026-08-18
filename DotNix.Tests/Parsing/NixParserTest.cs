@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using AwesomeAssertions;
 using AwesomeAssertions.Execution;
 using DotNix.Parsing;
@@ -34,12 +35,24 @@ public class NixParserTest
         }
     }
 
-    // [TestMethod]
-    // public void TODO()
-    // {
-    //     var code = File.ReadAllText("/etc/nixos/flake.nix");
-    //     var result = NixParser.Parse(code, CancellationToken);
-    // }
+    [TestMethod, TestCategory("Manual")]
+    public async Task ParseNixpkgs()
+    {
+        // nix-prefetch-url --unpack --print-path https://github.com/NixOS/nixpkgs/archive/refs/tags/26.05.zip
+        // /nix/store/qjfkkigg6jcnank0z9c2m5aph2l91nbs-26.05.zip
+
+        var nixFiles = new DirectoryInfo("/nix/store/qjfkkigg6jcnank0z9c2m5aph2l91nbs-26.05.zip")
+            .EnumerateFiles("*.nix", SearchOption.AllDirectories);
+
+        var results = await nixFiles
+            .ToAsyncEnumerable()
+            .Select(async (file, ct) =>
+            {
+                var code = await File.ReadAllTextAsync(file.FullName, ct);
+                return NixParser.Parse(code, ct);
+            })
+            .ToListAsync(CancellationToken);
+    }
 
     public static IEnumerable<object[]> TestCases => TestCasesTyped.Select(x => new object[] { x.Item1, x.Item2 });
 

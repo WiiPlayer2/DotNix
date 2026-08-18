@@ -50,9 +50,12 @@ public static class NixParser
         "with_expression" => MapWith(node),
         "let_expression" => MapLet(node),
         "function_expression" => MapFunction(node),
+        "spath_expression" => MapSPath(node),
         _ => throw new NotImplementedException($"Type {node.Type} not implemented"),
     };
 
+    private static NixExpression MapSPath(Node node) => NixExpression.SPath(node.Text[1..^1]);
+    
     private static NixExpression MapFunction(Node node)
     {
         var universalArg = node.TryGetField("universal").Map(x => x.Text);
@@ -85,7 +88,20 @@ public static class NixParser
     private static NixExpression MapBinary(Node node) => NixExpression.Binary(node.GetField("operator").Text switch
     {
         "+" => NixBinaryOperator.Plus,
+        "-" => NixBinaryOperator.Minus,
         "//" => NixBinaryOperator.Merge,
+        "!=" => NixBinaryOperator.NotEqual,
+        "&&" => NixBinaryOperator.And,
+        "||" => NixBinaryOperator.Or,
+        "++" => NixBinaryOperator.Concat,
+        "==" => NixBinaryOperator.Equal,
+        "<=" => NixBinaryOperator.LessOrEqual,
+        "<" => NixBinaryOperator.Less,
+        ">=" => NixBinaryOperator.GreaterOrEqual,
+        ">" => NixBinaryOperator.Greater,
+        "/" => NixBinaryOperator.Divide,
+        "*" => NixBinaryOperator.Multiply,
+        "->" => NixBinaryOperator.Imply,
         _ => throw new NotImplementedException($"Binary operator {node.GetField("operator").Text} not implemented"),
     }, MapNode(node.GetField("left")), MapNode(node.GetField("right")));
 
@@ -110,7 +126,7 @@ public static class NixParser
     
     private static NixExpression MapLetAttrs(Node node) => NixExpression.LetAttrs(MapBindingSet(node.FirstNamedChild!));
 
-    private static Lst<NixBinding> MapBindingSet(Node node) => toList(node.GetFields("binding").Select(MapBinding));
+    private static Lst<NixBinding> MapBindingSet(Node node) => toList((node?.GetFields("binding") ?? []).Select(MapBinding));
 
     private static NixBinding MapBinding(Node node) => node.Type switch
     {
@@ -167,6 +183,10 @@ public static class NixParser
         "escape_sequence" => NixStringFragment.Text(node.Text switch
         {
             "\\\"" => "\"",
+            "\\n" => "\n",
+            "\\t" => "\t",
+            "\\r" => "\r",
+            "\\\\" => "\\",
             _ => throw new NotImplementedException($"Escape sequence {node.Text} not implemented"),
         }),
         _ => throw new NotImplementedException($"Type {node.Type} not implemented"),
@@ -214,6 +234,9 @@ public static class NixParser
         "escape_sequence" => NixStringFragment.Text(node.Text switch
         {
             "'''" => "''",
+            "''\\t" => "\\t",
+            "''\\n" => "\\n",
+            "''\\'" => "\\'",
             _ => throw new NotImplementedException($"Escape sequence {node.Text} not implemented"),
         }),
         _ => throw new NotImplementedException($"Type {node.Type} not implemented"),
